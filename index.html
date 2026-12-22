@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080b09">
+<meta name="description" content="Project 2027 personal fitness, nutrition, study and routine tracker.">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Project 2027</title>
+<style>
+:root{--bg:#080b09;--panel:#111713;--panel2:#151e18;--line:#26342a;--muted:#9aa99d;--text:#f2f7f2;--green:#37d67a;--green2:#1c9d55;--warn:#f0bd58;--red:#ff7777}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding-bottom:84px}
+button,input,select,textarea{font:inherit}button{cursor:pointer}
+header{padding:22px 18px 16px;background:linear-gradient(145deg,#102117,#080b09 72%);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{font-size:12px;letter-spacing:2px;color:var(--green);font-weight:800}.date{color:var(--muted);font-size:12px}
+h1{font-size:25px;line-height:1.1;margin:7px 0 3px;letter-spacing:-.6px}h1 span{color:var(--green)}.tag{font-size:12px;color:var(--muted)}
+main{max-width:760px;margin:auto;padding:16px}
+.nav{position:fixed;bottom:0;left:0;right:0;background:#0c110e;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:8px 4px calc(8px + env(safe-area-inset-bottom));z-index:10}
+.nav button{background:none;border:0;color:var(--muted);font-size:10px;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:54px;padding:4px}.nav button b{font-size:19px;font-weight:500}.nav button.active{color:var(--green)}
+.page{display:none}.page.active{display:block}.section-title{display:flex;align-items:center;justify-content:space-between;margin:20px 0 10px}.section-title h2{font-size:16px;margin:0}.muted{color:var(--muted)}.tiny{font-size:11px;color:var(--muted)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:14px;margin:10px 0}.hero{background:linear-gradient(135deg,#14251a,#101612);border-color:#31523b;padding:17px}.hero .big{font-size:30px;font-weight:800;letter-spacing:-1px}.green{color:var(--green)}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.stat{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:13px}.stat strong{display:block;font-size:22px;margin-top:4px}.bar{height:7px;border-radius:20px;background:#263129;overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;background:var(--green);border-radius:20px;width:0}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.rowstart{display:flex;align-items:flex-start;gap:10px}.pill{font-size:11px;color:var(--green);border:1px solid #28583a;background:#102318;border-radius:30px;padding:4px 8px}
+.btn{border:0;border-radius:11px;background:var(--green);color:#07110a;font-weight:750;padding:10px 13px}.btn.secondary{background:#1c2920;color:var(--text);border:1px solid var(--line)}.btn.danger{background:#321919;color:#ffaaaa;border:1px solid #673434}.btn.small{padding:7px 10px;font-size:12px}
+input,select,textarea{width:100%;background:#0b100c;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px;outline:none}input:focus,select:focus,textarea:focus{border-color:var(--green)}label{display:block;color:var(--muted);font-size:12px;margin:9px 0 5px}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.listitem{padding:11px 0;border-bottom:1px solid #202a23}.listitem:last-child{border-bottom:0}.check{accent-color:var(--green);width:18px;height:18px}.done{text-decoration:line-through;color:#718078}
+.tabs{display:flex;gap:7px;overflow:auto;padding:2px 0 8px}.tabs button{white-space:nowrap;background:#111713;border:1px solid var(--line);color:var(--muted);border-radius:20px;padding:7px 11px;font-size:12px}.tabs button.active{background:#163321;color:var(--green);border-color:#2b6941}
+.exercise{padding:12px;border:1px solid var(--line);border-radius:12px;margin:8px 0;background:#0e140f}.exercise h3{font-size:14px;margin:0 0 8px}.setrow{display:grid;grid-template-columns:1fr 1fr auto;gap:7px;align-items:center}.setrow input{padding:8px}
+.empty{padding:20px;text-align:center;color:var(--muted)}.notice{border-left:3px solid var(--green);padding:9px 11px;background:#101a13;color:#c9d8cd;border-radius:7px;font-size:12px}
+@media(min-width:650px){main{padding:22px}.nav{left:50%;transform:translateX(-50%);max-width:760px;border:1px solid var(--line);border-bottom:0;border-radius:18px 18px 0 0}}
+</style>
+</head>
+<body>
+<header><div class="top"><div class="brand">PROJECT / 2027</div><div class="date" id="today"></div></div><h1>Become someone <span>I respect.</span></h1><div class="tag">Your personal progress system</div></header>
+<main>
+<section class="page active" id="dashboard">
+ <div class="card hero"><div class="row"><div><div class="tiny">TODAY'S FOCUS</div><div class="big" id="dashDay">Let's show up.</div></div><span class="pill" id="streakLabel">Day by day</span></div><p class="muted" style="margin:8px 0 0">Small actions. Repeated consistently.</p></div>
+ <div class="grid">
+  <div class="stat"><div class="tiny">CALORIES</div><strong id="dashCal">0 <small class="tiny">kcal</small></strong><div class="bar"><i id="calBar"></i></div></div>
+  <div class="stat"><div class="tiny">PROTEIN</div><strong id="dashProtein">0 <small class="tiny">g</small></strong><div class="bar"><i id="proteinBar"></i></div></div>
+  <div class="stat"><div class="tiny">STUDY</div><strong id="dashStudy">0 <small class="tiny">min</small></strong><div class="bar"><i id="studyBar"></i></div></div>
+  <div class="stat"><div class="tiny">HABITS</div><strong id="dashHabits">0/0</strong><div class="bar"><i id="habitBar"></i></div></div>
+ </div>
+ <div class="section-title"><h2>Today's routine</h2><button class="btn small secondary" onclick="showPage('routine')">View all</button></div>
+ <div class="card" id="dashRoutine"></div>
+ <div class="section-title"><h2>Quick actions</h2></div>
+ <div class="grid">
+  <button class="btn secondary" onclick="showPage('fitness')">＋ Log workout</button>
+  <button class="btn secondary" onclick="showPage('nutrition')">＋ Log food</button>
+  <button class="btn secondary" onclick="showPage('study')">＋ Study session</button>
+  <button class="btn secondary" onclick="showPage('progress')">＋ Log weight</button>
+ </div>
+ <p class="notice">Your data is saved in this browser on this device. Export a backup regularly from Progress.</p>
+</section>
+
+<section class="page" id="fitness">
+ <div class="section-title"><h2>Fitness tracker</h2><span class="pill">PPL split</span></div>
+ <div class="tabs" id="workoutTabs"></div>
+ <div class="card"><div class="row"><div><div class="tiny">TODAY'S SESSION</div><strong id="workoutName">Push A</strong></div><button class="btn small" onclick="saveWorkout()">Save session</button></div><div id="exerciseList"></div></div>
+ <div class="section-title"><h2>Recent workout logs</h2></div><div class="card" id="workoutHistory"><div class="empty">No workouts logged yet.</div></div>
+</section>
+
+<section class="page" id="nutrition">
+ <div class="section-title"><h2>Nutrition tracker</h2><span class="pill">Daily targets · 2,300 kcal / 100 g</span></div>
+ <div class="grid">
+  <div class="stat"><div class="tiny">CALORIES</div><strong id="foodCal">0</strong><div class="tiny">/ 2,300 kcal</div><div class="bar"><i id="foodCalBar"></i></div></div>
+  <div class="stat"><div class="tiny">PROTEIN</div><strong id="foodProtein">0 g</strong><div class="tiny">/ 100 g</div><div class="bar"><i id="foodProteinBar"></i></div></div>
+ </div>
+ <div class="card"><h3 style="margin:0 0 8px">Add food</h3><div class="formgrid"><div><label>Food</label><input id="foodName" placeholder="e.g. 2 whole eggs"></div><div><label>Meal</label><select id="foodMeal"><option>Breakfast</option><option>Lunch</option><option>Snack</option><option>Post-workout</option><option>Dinner</option></select></div><div><label>Calories (kcal)</label><input id="foodKcal" type="number" min="0" placeholder="e.g. 145"></div><div><label>Protein (g)</label><input id="foodProt" type="number" min="0" step=".1" placeholder="e.g. 12"></div></div><button class="btn" style="width:100%;margin-top:12px" onclick="addFood()">Add to today's food</button></div>
+ <div class="section-title"><h2>Today's food log</h2><button class="btn small secondary" onclick="clearFoods()">Clear today</button></div><div class="card" id="foodList"><div class="empty">Nothing logged yet. Add your meals above.</div></div>
+ <p class="notice">Starter estimates only: check your oats packet and actual portions. Calories and protein are not automatically assumed from your meal names.</p>
+</section>
+
+<section class="page" id="study">
+ <div class="section-title"><h2>Study tracker</h2><span class="pill">Placement prep</span></div>
+ <div class="grid"><div class="stat"><div class="tiny">TODAY'S STUDY</div><strong id="studyMinutes">0 min</strong></div><div class="stat"><div class="tiny">SESSIONS</div><strong id="studyCount">0</strong></div></div>
+ <div class="card"><h3 style="margin:0 0 8px">Log a study session</h3><label>Subject</label><select id="studySubject"><option>DSA</option><option>Python</option><option>SQL</option><option>OOP</option><option>Aptitude</option><option>Core CS</option></select><div class="formgrid"><div><label>Topic</label><input id="studyTopic" placeholder="e.g. Binary search"></div><div><label>Minutes</label><input id="studyDuration" type="number" min="1" value="45"></div></div><button class="btn" style="width:100%;margin-top:12px" onclick="addStudy()">Save study session</button></div>
+ <div class="section-title"><h2>Today's sessions</h2></div><div class="card" id="studyList"><div class="empty">No study sessions logged yet.</div></div>
+ <div class="section-title"><h2>Weekly subject rotation</h2></div><div class="card" id="rotation"></div>
+</section>
+
+<section class="page" id="routine">
+ <div class="section-title"><h2>Daily routine</h2><span class="pill">College day</span></div>
+ <div class="notice">Tick items as you complete them. Routine checkmarks reset each new day.</div>
+ <div class="card" id="routineList"></div>
+ <div class="section-title"><h2>Weekend structure</h2></div>
+ <div class="card"><div class="listitem"><strong>Saturday</strong><div class="muted">Core CS + weekly revision · Active rest / easy run-walk when well.</div></div><div class="listitem"><strong>Sunday</strong><div class="muted">Complete gym rest · Weekly review · Plan the next week.</div></div></div>
+</section>
+
+<section class="page" id="progress">
+ <div class="section-title"><h2>Progress</h2><span class="pill">Your journey</span></div>
+ <div class="grid"><div class="stat"><div class="tiny">LATEST WEIGHT</div><strong id="latestWeight">— kg</strong></div><div class="stat"><div class="tiny">WORKOUTS LOGGED</div><strong id="workoutCount">0</strong></div></div>
+ <div class="card"><h3 style="margin:0 0 8px">Log body weight</h3><div class="formgrid"><div><label>Weight (kg)</label><input id="weightInput" type="number" min="1" step=".1" placeholder="e.g. 56.0"></div><div><label>Date</label><input id="weightDate" type="date"></div></div><button class="btn" style="width:100%;margin-top:12px" onclick="addWeight()">Save weight</button></div>
+ <div class="section-title"><h2>Weight history</h2></div><div class="card" id="weightHistory"><div class="empty">No weight entries yet.</div></div>
+ <div class="section-title"><h2>Data & backup</h2></div><div class="card"><p class="muted">Your records stay in this browser on this device. Export a JSON backup to keep a copy or transfer your records.</p><div class="row"><button class="btn secondary" onclick="exportData()">Export backup</button><label class="btn secondary" style="margin:0">Import backup<input type="file" accept="application/json" style="display:none" onchange="importData(event)"></label></div><button class="btn danger small" style="margin-top:12px" onclick="resetAll()">Reset all app data</button></div>
+</section>
+</main>
+<nav class="nav">
+ <button class="active" data-page="dashboard" onclick="showPage('dashboard')"><b>⌂</b>Home</button>
+ <button data-page="fitness" onclick="showPage('fitness')"><b>▣</b>Fitness</button>
+ <button data-page="nutrition" onclick="showPage('nutrition')"><b>◉</b>Food</button>
+ <button data-page="study" onclick="showPage('study')"><b>▤</b>Study</button>
+ <button data-page="routine" onclick="showPage('routine')"><b>✓</b>Routine</button>
+ <button data-page="progress" onclick="showPage('progress')"><b>↗</b>Progress</button>
+</nav>
+<script>
+const KEY='project2027_v1';
+const today=()=>new Date().toISOString().slice(0,10);
+const dayName=()=>new Date().toLocaleDateString('en-IN',{weekday:'long'});
+const defaults=()=>({foods:{},studies:{},routines:{},workouts:[],weights:[]});
+let data=load();
+function load(){try{return {...defaults(),...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){return defaults()}}
+function save(){localStorage.setItem(KEY,JSON.stringify(data));renderAll()}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function showPage(id){document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===id));window.scrollTo(0,0)}
+const routine=[
+ ['5:00 AM','Wake up · water · freshen up'],
+ ['5:20 AM','Breakfast · oats, eggs and milk'],
+ ['6:00–8:15 AM','Train commute · aptitude'],
+ ['8:15 AM–12:30 PM','College'],
+ ['12:30 PM','Lunch · variety rice / biryani + sambar or dal'],
+ ['12:30–4:00 PM','Return commute · SQL practice'],
+ ['4:00 PM','Chana + banana · pre-gym'],
+ ['4:30–6:00 PM','Gym · scheduled workout (if well)'],
+ ['6:00 PM','Post-workout · 2 eggs'],
+ ['6:30 PM','Dinner · 2 eggs, rice, sambar, vegetables'],
+ ['6:45–7:45 PM','Main subject · DSA / Python'],
+ ['7:45–8:30 PM','Second subject · Python / SQL / OOP'],
+ ['8:30–9:00 PM','Revision / interview practice'],
+ ['9:00–9:30 PM','Wind down · prepare for tomorrow'],
+ ['9:30 PM','Sleep']
+];
+const rotations={
+ Monday:['DSA','Python'],Tuesday:['Python','SQL'],Wednesday:['DSA','Python'],Thursday:['Python','SQL'],Friday:['DSA','OOP']
+};
+const splits={
+ 'Push A':['Smith Machine Chest Press','Incline Dumbbell Press','Smith Machine Shoulder Press','Cable Lateral Raise','Rope Triceps Pushdown','Overhead Cable Extension'],
+ 'Pull A':['Lat Pulldown','Barbell Row','Chest-Supported Row','Face Pull','Preacher Curl','Hammer Curl'],
+ 'Legs':['Smith Machine Squat','Romanian Deadlift','Leg Press','Leg Extension','Leg Curl','Standing Calf Raise','Cable Crunch'],
+ 'Push B':['Smith Machine Incline Press','Dumbbell Chest Press','Cable Fly','Cable Lateral Raise','V-Bar Triceps Pushdown','Cable Skull Crushers'],
+ 'Pull B':['Normal-Grip Lat Pulldown','Seated Cable Row','Reverse-Grip Lat Pulldown','Rear Delt Fly','Incline Dumbbell Curl','Standing Cable Biceps Curl']
+};
+const splitDays={Monday:'Push A',Tuesday:'Pull A',Wednesday:'Legs',Thursday:'Push B',Friday:'Pull B'};
+let selectedWorkout=splitDays[dayName()]||'Push A';
+document.getElementById('today').textContent=new Date().toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'});
+document.getElementById('weightDate').value=today();
+function getFoods(){return data.foods[today()]||[]}
+function addFood(){let name=document.getElementById('foodName').value.trim(),k=+document.getElementById('foodKcal').value,p=+document.getElementById('foodProt').value;if(!name||!Number.isFinite(k)||!Number.isFinite(p)||k<0||p<0){alert('Enter food name, calories and protein.');return}let a=getFoods();a.push({name,meal:document.getElementById('foodMeal').value,kcal:k,protein:p});data.foods[today()]=a;['foodName','foodKcal','foodProt'].forEach(id=>document.getElementById(id).value='');save()}
+function clearFoods(){if(confirm("Clear today's food log?")){data.foods[today()]=[];save()}}
+function addStudy(){let subject=document.getElementById('studySubject').value,topic=document.getElementById('studyTopic').value.trim(),mins=+document.getElementById('studyDuration').value;if(!mins||mins<1){alert('Enter study minutes.');return}(data.studies[today()]??=[]).push({subject,topic,mins});document.getElementById('studyTopic').value='';save()}
+function addWeight(){let w=+document.getElementById('weightInput').value,d=document.getElementById('weightDate').value;if(!w||!d){alert('Enter weight and date.');return}data.weights.push({weight:w,date:d});data.weights.sort((a,b)=>a.date.localeCompare(b.date));document.getElementById('weightInput').value='';save()}
+function addRoutine(i,checked){let a=data.routines[today()]||[];a[i]=checked;data.routines[today()]=a;save()}
+function renderRoutine(){let a=data.routines[today()]||[];let html=routine.map((r,i)=>`<div class="listitem row"><label style="display:flex;gap:10px;align-items:center;margin:0;flex:1"><input class="check" type="checkbox" ${a[i]?'checked':''} onchange="addRoutine(${i},this.checked)"><span class="${a[i]?'done':''}"><strong>${r[0]}</strong><br><span class="muted">${r[1]}</span></span></label></div>`).join('');document.getElementById('routineList').innerHTML=html;document.getElementById('dashRoutine').innerHTML=routine.slice(0,5).map((r,i)=>`<div class="listitem row"><span class="muted">${r[0]}</span><span style="text-align:right">${r[1]}</span></div>`).join('')}
+function renderWorkout(){document.getElementById('workoutTabs').innerHTML=Object.keys(splits).map(n=>`<button class="${selectedWorkout===n?'active':''}" onclick="selectedWorkout='${n}';renderWorkout()">${n}</button>`).join('');document.getElementById('workoutName').textContent=selectedWorkout;document.getElementById('exerciseList').innerHTML=splits[selectedWorkout].map((n,i)=>`<div class="exercise"><h3>${i+1}. ${n}</h3><div class="setrow"><div><label>Weight (kg)</label><input type="number" step=".5" min="0" id="w${i}" placeholder="e.g. 20"></div><div><label>Reps</label><input type="number" min="0" id="r${i}" placeholder="e.g. 12"></div><button class="btn small secondary" onclick="addSet(${i})">＋ Set</button></div><div id="sets${i}" class="tiny" style="margin-top:7px">No sets added</div></div>`).join('')}
+let pendingSets={};
+function addSet(i){let w=document.getElementById('w'+i).value,r=document.getElementById('r'+i).value;if(w===''||r===''||+w<0||+r<1){alert('Enter weight and reps.');return}let key=selectedWorkout+'_'+i;(pendingSets[key]??=[]).push({weight:+w,reps:+r});document.getElementById('sets'+i).textContent=pendingSets[key].map((s,j)=>`${j+1}) ${s.weight} × ${s.reps}`).join('  ·  ');document.getElementById('w'+i).value='';document.getElementById('r'+i).value=''}
+function saveWorkout(){let exercises=splits[selectedWorkout].map((name,i)=>({name,sets:pendingSets[selectedWorkout+'_'+i]||[]})).filter(x=>x.sets.length);if(!exercises.length){alert('Add at least one set first.');return}data.workouts.push({date:today(),name:selectedWorkout,exercises});pendingSets={};renderWorkout();save();alert('Workout saved!')}
+function renderFood(){let a=getFoods(),k=a.reduce((s,x)=>s+x.kcal,0),p=a.reduce((s,x)=>s+x.protein,0);document.getElementById('foodCal').textContent=Math.round(k);document.getElementById('foodProtein').textContent=p.toFixed(1)+' g';document.getElementById('foodCalBar').style.width=Math.min(100,k/2300*100)+'%';document.getElementById('foodProteinBar').style.width=Math.min(100,p/100*100)+'%';document.getElementById('foodList').innerHTML=a.length?a.map((x,i)=>`<div class="listitem row"><div><strong>${esc(x.name)}</strong><div class="tiny">${esc(x.meal)} · ${x.kcal} kcal · ${x.protein} g protein</div></div><button class="btn small danger" onclick="removeFood(${i})">×</button></div>`).join(''):'<div class="empty">Nothing logged yet. Add your meals above.</div>'}
+function removeFood(i){data.foods[today()].splice(i,1);save()}
+function renderStudy(){let a=data.studies[today()]||[],m=a.reduce((s,x)=>s+x.mins,0);document.getElementById('studyMinutes').textContent=m+' min';document.getElementById('studyCount').textContent=a.length;document.getElementById('studyList').innerHTML=a.length?a.map(x=>`<div class="listitem"><strong>${esc(x.subject)}</strong> · ${x.mins} min<div class="tiny">${esc(x.topic||'Study session')}</div></div>`).join(''):'<div class="empty">No study sessions logged yet.</div>';document.getElementById('rotation').innerHTML=Object.entries(rotations).map(([d,v])=>`<div class="listitem row"><strong>${d}</strong><span class="muted">${v.join(' + ')}</span></div>`).join('')+'<div class="listitem"><strong>Saturday</strong><span class="muted"> Core CS + revision</span></div><div class="listitem"><strong>Sunday</strong><span class="muted"> Weekly review + planning</span></div>'}
+function renderProgress(){let last=data.weights[data.weights.length-1];document.getElementById('latestWeight').textContent=last?last.weight.toFixed(1)+' kg':'— kg';document.getElementById('workoutCount').textContent=data.workouts.length;document.getElementById('weightHistory').innerHTML=data.weights.length?[...data.weights].reverse().map(x=>`<div class="listitem row"><strong>${x.weight.toFixed(1)} kg</strong><span class="muted">${x.date}</span></div>`).join(''):'<div class="empty">No weight entries yet.</div>';document.getElementById('workoutHistory').innerHTML=data.workouts.length?[...data.workouts].reverse().slice(0,10).map(x=>`<div class="listitem"><div class="row"><strong>${x.name}</strong><span class="tiny">${x.date}</span></div>${x.exercises.map(e=>`<div class="tiny">${esc(e.name)}: ${e.sets.map(s=>s.weight+'×'+s.reps).join(', ')}</div>`).join('')}</div>`).join(''):'<div class="empty">No workouts logged yet.</div>'}
+function renderDash(){let foods=getFoods(),k=foods.reduce((s,x)=>s+x.kcal,0),p=foods.reduce((s,x)=>s+x.protein,0),stud=(data.studies[today()]||[]).reduce((s,x)=>s+x.mins,0),r=data.routines[today()]||[],n=r.filter(Boolean).length;document.getElementById('dashCal').innerHTML=Math.round(k)+' <small class="tiny">kcal</small>';document.getElementById('dashProtein').innerHTML=p.toFixed(1)+' <small class="tiny">g</small>';document.getElementById('dashStudy').innerHTML=stud+' <small class="tiny">min</small>';document.getElementById('dashHabits').textContent=n+'/'+routine.length;document.getElementById('calBar').style.width=Math.min(100,k/2300*100)+'%';document.getElementById('proteinBar').style.width=Math.min(100,p/100*100)+'%';document.getElementById('studyBar').style.width=Math.min(100,stud/150*100)+'%';document.getElementById('habitBar').style.width=n/routine.length*100+'%';document.getElementById('dashDay').textContent=dayName();document.getElementById('streakLabel').textContent=n+' habits done'}
+function renderAll(){renderFood();renderStudy();renderRoutine();renderProgress();renderDash()}
+function exportData(){let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='project-2027-backup-'+today()+'.json';a.click();URL.revokeObjectURL(a.href)}
+function importData(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let v=JSON.parse(r.result);if(!v||typeof v!=='object')throw 0;data={...defaults(),...v};save();alert('Backup imported.')}catch(_){alert('Could not read this backup file.')}};r.readAsText(f)}
+function resetAll(){if(confirm('Delete all Project 2027 data from this browser? Export a backup first if needed.')){data=defaults();save()}}
+renderWorkout();renderAll();
+if('serviceWorker' in navigator && location.protocol!=='file:'){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))}
+</script>
+</body></html>

@@ -1,0 +1,11 @@
+{
+  "name": "Project 2027",
+  "short_name": "Project 2027",
+  "description": "Personal fitness, nutrition, study and routine tracker",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#080b09",
+  "theme_color": "#080b09",
+  "icons": []
+}
